@@ -1,0 +1,28 @@
+Q1
+Pour le local executor tout tourne sur une machine (en l'occurrence la mienne), il y a donc plusieurs tache qui se lancent en parallèle mais sont limité par mon cpu 
+Pour le Celery executor il y a plusieurs machine orchestré par redis par exemple pour distribuer les différentes taches
+Pour le Kuber executor on passe par kubernetes qui va produire plusieurs pods et diviser les taches entre tout le monde
+
+En terme d'implication et de scalabilité le local est simple et limité (pas tres scalable), via celery il est scalabre horizontalement et pour kubernetes il est bien plus sacalable mais il est plus dur a mettre en place et peut donc couter plus cher 
+
+
+Q2 
+Le bind mount relie un dossier local sur la machine a un dossier dans le container et les fichier sont directement synchro entre eux
+Le volume docker lui est géré par docker, il aura les meme comportement partout et ne dépend pas de la machine hote
+
+si on supprime le bind on serait obligé de re-build le container donc on perdrait la praticité du hot reload
+
+en prod si on a pas ça il risque d'y avoir des incohérence entre les different dags et donc cela peut générer des erreur d'execution ou des comportement non voulu 
+
+Q3
+
+comme airflow ne recupere que les dags a partir du moment ou on les lance, le catchup true permet d'executer toute les run raté depuis 2024 selon une intervalle definie
+sans idempotent il risque d'y avoir des doublons, avec l'idempotent on remplace les data
+
+c'est assez important dans le milieu énergétique il peut y avoir des doublons donc par exemple des facture faussé et corrompue, c'est encore pire si on récolte les donnée avec un catchup
+
+pour ameliorer collecter il faudrait utiliser des clé unique exemple l'id ou le timestamp, verifier si les donnée ne sont pas déjà présente
+
+Q4
+Les données sont horodatées précisément donc si on veut les bonne donnée il faut bien se calibrer sur la timezone (Française dans notre cas) sinon les donnée ne vont pas correspondre aux bonne heures
+si on ne gere pas bien l'heure d'été on peut perdre des donnée par exemple lorsqu'on passe de 2:00h a 3:00h on "perd" toute les data a l'interieur de cette periode ou meme génerer un probleme de décallage de timestamps
